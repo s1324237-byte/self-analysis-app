@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>自己分析AI診断</title>
+<style>
+  body {
+    font-family: "Arial", sans-serif;
+    background: linear-gradient(135deg, #fdf2f8, #e0f2fe, #ecfdf5);
+    margin: 0;
+    padding: 30px;
+    color: #333;
+  }
+
+  .container {
+    max-width: 850px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+
+  h1 {
+    text-align: center;
+    color: #8b5cf6;
+  }
+
+  .description {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+  }
+
+  label {
+    font-weight: bold;
+    color: #444;
+  }
+
+  textarea {
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 999px;
+    background: #8b5cf6;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  #result {
+    margin-top: 30px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .card h3 {
+    margin-top: 0;
+  }
+
+  .normal-card {
+    background: #ffffff;
+    border-left: 8px solid #93d3ae;
+  }
+
+  .normal-card h3 {
+    color: #86bd9d;
+  }
+
+  .good-card {
+    background: #ffffff;
+    border-left: 8px solid #f0b0e0;
+  }
+
+  .good-card h3 {
+    color: #d39cc6;
+  }
+
+  .bad-card {
+    background: #ffffff;
+    border-left: 8px solid #85cef0;
+  }
+
+  .bad-card h3 {
+    color: #71afcb;
+  }
+
+  .animal-card {
+    background: #ffffff;
+    border-left: 8px solid #f97316;
+    text-align: center;
+  }
+
+  .animal-card h3 {
+    color: #c2410c;
+  }
+
+  .advice-card {
+    background: #ffffff;
+    border-left: 8px solid #ec4899;
+  }
+
+  .advice-card h3 {
+    color: #be185d;
+  }
+
+  .pr-card {
+    background: #ffffff;
+    border-left: 8px solid #eab308;
+  }
+
+  .pr-card h3 {
+    color: #a16207;
+  }
+
+  .animal-icon {
+    font-size: 70px;
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>自己分析AI診断</h1>
+    <p class="description">質問に答えると、AIが性格・向いている業界・職種・企業の特徴・似ている動物を診断します。</p>
+
+    <label>1. 好きなこと・得意なことは？</label>
+    <textarea id="q1" rows="3"></textarea>
+
+    <label>2. 苦手なことは？</label>
+    <textarea id="q2" rows="3"></textarea>
+
+    <label>3. 周りからどんな人と言われる？</label>
+    <textarea id="q3" rows="3"></textarea>
+
+    <label>4. どんな働き方をしたい？</label>
+    <textarea id="q4" rows="3"></textarea>
+
+    <label>5. 仕事で大切にしたいことは？</label>
+    <textarea id="q5" rows="3"></textarea>
+
+    <button id="analyzeButton">診断する</button>
+
+    <div id="result">ここに診断結果が表示されます。</div>
+  </div>
+
+  <script>
+    document.getElementById("analyzeButton").addEventListener("click", analyze);
+
+    function getAnimalIcon(text) {
+      if (text.includes("犬")) return "🐶";
+      if (text.includes("猫")) return "🐱";
+      if (text.includes("うさぎ") || text.includes("兎")) return "🐰";
+      if (text.includes("亀")) return "🐢";
+      if (text.includes("フクロウ")) return "🦉";
+      if (text.includes("ライオン")) return "🦁";
+      if (text.includes("イルカ")) return "🐬";
+      if (text.includes("ペンギン")) return "🐧";
+      if (text.includes("リス")) return "🐿️";
+      if (text.includes("パンダ")) return "🐼";
+      return "🐾";
+    }
+
+    function splitTitleAndContent(text) {
+      const index = text.indexOf("：");
+      if (index === -1) {
+        return { title: "診断結果", content: text };
+      }
+      return {
+        title: text.substring(0, index),
+        content: text.substring(index + 1)
+      };
+    }
+
+    async function analyze() {
+      const result = document.getElementById("result");
+      result.innerHTML = "診断中です...";
+
+      const answers = `
+1. 好きなこと・得意なこと: ${document.getElementById("q1").value}
+2. 苦手なこと: ${document.getElementById("q2").value}
+3. 周りから言われること: ${document.getElementById("q3").value}
+4. 働き方の希望: ${document.getElementById("q4").value}
+5. 仕事で大切にしたいこと: ${document.getElementById("q5").value}
+`;
+
+      try {
+        const response = await fetch("/api/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            title: "自己分析診断",
+            answers: answers
+          })
+        });
+
+        const data = await response.json();
+
+        let html = `<h2>${data.title}</h2>`;
+
+        data.data.forEach(item => {
+          const parts = splitTitleAndContent(item);
+
+          if (parts.title.includes("似ている動物")) {
+            html += `
+              <div class="card animal-card">
+                <h3>${parts.title}</h3>
+                <div class="animal-icon">${getAnimalIcon(parts.content)}</div>
+                <p>${parts.content}</p>
+              </div>
+            `;
+          } else {
+            let cardClass = "normal-card";
+
+if (parts.title.includes("向いている")) {
+  cardClass = "good-card";
+}
+
+if (parts.title.includes("向いていない")) {
+  cardClass = "bad-card";
+}
+
+html += `
+  <div class="card ${cardClass}">
+    <h3>${parts.title}</h3>
+    <p>${parts.content}</p>
+  </div>
+`;
+          }
+        });
+
+        result.innerHTML = html;
+
+      } catch (error) {
+        result.innerHTML = "エラー内容: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>

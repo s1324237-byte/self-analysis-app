@@ -15,8 +15,8 @@ const PROVIDER = 'openai';
 
 // プロバイダごとに利用するモデル
 const MODELS = {
-    openai: 'gpt-5.5',        // OpenAI（デフォルト）
-    gemini: 'gemini-3.5-flash', // Google Gemini
+    openai: 'gpt-4o-mini',        // OpenAI（デフォルト）
+    gemini: 'gemini-1.5-flash', // Google Gemini
 };
 const MODEL = MODELS[PROVIDER];
 
